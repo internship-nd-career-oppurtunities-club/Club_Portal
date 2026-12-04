@@ -1,14 +1,25 @@
+
 name: Keep Render and Supabase Alive
 
 on:
   schedule:
-    - cron: '0 0 */6 * *'
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 jobs:
-  ping-server:
+  keep-alive:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Send Ping Request
+      - name: Ping Render
         run: |
-          curl -I -s -X GET "https://club-portal-4l6w.onrender.com"
+          curl -f -sS --retry 3 \
+            "https://club-portal-4l6w.onrender.com"
+
+      - name: Ping Supabase
+        run: |
+          curl -f -sS --retry 3 \
+            -X GET "${{ secrets.SUPABASE_URL }}/rest/v1/keep_alive?select=id&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"
+
